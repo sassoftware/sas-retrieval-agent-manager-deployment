@@ -62,6 +62,16 @@ sinks:
 
 > **Note:** See a full [Vector example values file here](https://github.com/sassoftware/sas-retrieval-agent-manager-deployment/blob/main/examples/dependencies/optional/monitoring/vector.yaml)
 
+When using the example values file, create a Secret named `vector-monitoring-postgres` in the
+Vector namespace before installing the chart. Set its `endpoint` key to the monitoring PostgreSQL
+connection URI, with any reserved characters in the credentials percent-encoded. Vector reads the
+mounted Secret through its `directory` secrets backend, so the connection URI stays out of Helm
+values and does not require environment-variable interpolation.
+
+The PostgreSQL login in the connection URI needs `USAGE` on the `monitoring` schema and
+`INSERT` on `monitoring.logs`. If the metrics sink is enabled, it also needs `INSERT` on
+`monitoring.metrics`. Schema access alone does not grant permission to write to either table.
+
 #### Log Schema
 
 Logs are stored in PostgreSQL with the following schema:

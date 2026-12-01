@@ -25,15 +25,15 @@ Vector runs as a DaemonSet in the cluster, collecting:
 
 ### Vector Pipeline Components
 
-The Vector configuration consists of three main components:
+The trace pipeline has two components:
 
 1. **Sources**: OTLP data collection from applications
-2. **Transforms**: OTLP format reconstruction using VRL (Vector Remap Language)
-3. **Sinks**: Delivery to observability platforms (Phoenix, Langfuse)
+2. **Sinks**: Delivery to observability platforms (Phoenix, Langfuse)
 
 ### Traces Pipeline
 
-Vector accepts OpenTelemetry traces via both gRPC and HTTP protocols, however, we do have to rebuild them into the correct otlp format to pass into observability platforms:
+Vector 0.63 accepts traces over gRPC and HTTP and forwards them in OTLP format without a remap
+transform. Select only `traces` for OTLP decoding to keep logs and metrics in Vector's native format:
 
 ```yaml
 sources:
@@ -41,72 +41,19 @@ sources:
   # Accessible through otel.logs, otel.metrics, and otel.traces
   otel:
     type: opentelemetry
+    decoding:
+      codec: otlp
+      signal_types: [traces]
     grpc:
       address: 0.0.0.0:4317
     http:
       address: 0.0.0.0:4318
 
-transforms:
-  # Transforms otel.traces into an OTLP-compliant form
-  rebuild_otlp_format:
-    type: remap
-    inputs: 
-      - otel.traces
-    source: |
-      start_time_nanos = to_unix_timestamp(parse_timestamp!(.start_time_unix_nano, format: "%+"), unit: "nanoseconds")
-      end_time_nanos = to_unix_timestamp(parse_timestamp!(.end_time_unix_nano, format: "%+"), unit: "nanoseconds")
-
-      attrs = []
-      for_each(object!(.attributes)) -> |key, val| {
-        if is_string(val) {
-          attrs = push(attrs, {"key": key, "value": {"stringValue": to_string!(val)}})
-        } else if is_integer(val) {
-          attrs = push(attrs, {"key": key, "value": {"intValue": to_string!(val)}})
-        } else if is_float(val) {
-          attrs = push(attrs, {"key": key, "value": {"doubleValue": to_string!(val)}})
-        } else if is_boolean(val) {
-          attrs = push(attrs, {"key": key, "value": {"boolValue": to_string!(val)}})
-        } else {
-          attrs = push(attrs, {"key": key, "value": {"stringValue": to_string!(val)}})
-        }
-      }
-      
-      # Convert resources to OTLP attribute array format
-      resource_attrs = []
-      for_each(object!(.resources)) -> |key, value| {
-        resource_attrs = push(resource_attrs, {"key": key, "value": {"stringValue": string!(value)}})
-      }
-      
-      # Build OTLP structure
-      . = {
-        "resourceSpans": [{
-          "resource": {
-            "attributes": resource_attrs
-          },
-          "scopeSpans": [{
-            "spans": [{
-              "traceId": .trace_id,
-              "spanId": .span_id,
-              "parentSpanId": .parent_span_id,
-              "name": .name,
-              "kind": .kind,
-              "startTimeUnixNano": start_time_nanos,
-              "endTimeUnixNano": end_time_nanos,
-              "attributes": attrs,
-              "status": .status,
-              "droppedAttributesCount": .dropped_attributes_count,
-              "droppedEventsCount": .dropped_events_count,
-              "droppedLinksCount": .dropped_links_count
-            }]
-          }]
-        }]
-      }
-
 sinks:
   # Requires Phoenix deployment in cluster
   phoenix:
-    inputs: 
-      - rebuild_otlp_format
+    inputs:
+      - otel.traces
     protocol:
       compression: none
       encoding:
@@ -118,30 +65,22 @@ sinks:
   # Requires account and API key creation in Langfuse
   # Requires a public Langfuse account
   langfuse:
-    inputs: 
-      - rebuild_otlp_format
+    inputs:
+      - otel.traces
     protocol:
       compression: none
       encoding:
         codec: otlp
       type: http
       uri: https://us.cloud.langfuse.com/api/public/otel/v1/traces
-      headers:
-        Accept: "*/*"
-        Authorization: "Basic <b64_encoded_pk:sk>"
+      request:
+        headers:
+          Accept: "*/*"
+          Authorization: "Basic <b64_encoded_pk:sk>"
     type: opentelemetry
 ```
 
 > **Note:** See a full [Vector example values file here](https://github.com/sassoftware/sas-retrieval-agent-manager-deployment/blob/main/examples/dependencies/optional/monitoring/vector.yaml) and full [Phoenix example values file here](https://github.com/sassoftware/sas-retrieval-agent-manager-deployment/blob/main/examples/dependencies/optional/monitoring/phoenix.yaml)
-
-### OTLP Format Transformation
-
-The `rebuild_otlp_format` transform is critical for ensuring traces conform to the OpenTelemetry Protocol specification:
-
-- **Timestamp Conversion**: Converts timestamps to Unix nanoseconds format
-- **Attribute Mapping**: Maps Vector's internal attribute format to OTLP's typed key-value pairs
-- **Resource Attributes**: Restructures resource metadata into OTLP format
-- **Span Structure**: Builds the complete `resourceSpans` → `scopeSpans` → `spans` hierarchy
 
 ## Installation
 
@@ -238,14 +177,11 @@ open http://localhost:6006
 
 **Error**: Traces not appearing in Phoenix/Langfuse
 
-**Solution**: Verify the OTLP transformation is working:
+**Solution**: Verify the sinks read directly from `otel.traces`, use the `otlp` codec, and point to
+the backend's trace ingestion endpoint. Check Vector logs for encoding or delivery errors:
 
 ```bash
-# Check Vector logs for transform errors
-kubectl logs -n vector -l app.kubernetes.io/name=vector | grep "rebuild_otlp_format"
-
-# Verify trace structure is correct
-kubectl logs -n vector -l app.kubernetes.io/name=vector | grep "resourceSpans"
+kubectl logs -n vector -l app.kubernetes.io/name=vector
 ```
 
 #### 2. Phoenix Connection Failures
