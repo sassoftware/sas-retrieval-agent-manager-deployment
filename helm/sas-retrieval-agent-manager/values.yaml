@@ -183,7 +183,7 @@ images:
     # required: true
     # @schema
     # -- Image tag (defaults to chart appVersion)
-    tag: "1.23.14-20261113.1794599371407"
+    tag: "1.23.16-20261130.1796065718111"
   # @schema
   # type: object
   # required: true
@@ -218,7 +218,7 @@ images:
     # required: true
     # @schema
     # -- Container image tag
-    tag: "1.16.26-20261117.1794951813382"
+    tag: "1.16.27-20261121.1795219999553"
   # @schema
   # type: object
   # required: true
@@ -253,7 +253,7 @@ images:
     # required: true
     # @schema
     # -- Container image tag for vectorization hub
-    tag: "1.18.12-20261117.1794946340931"
+    tag: "1.18.13-20261124.1795535441063"
   # @schema
   # type: object
   # required: true
@@ -288,7 +288,7 @@ images:
     # required: true
     # @schema
     # -- Container image tag for agent
-    tag: "1.21.5-20261113.1794599268880"
+    tag: "1.21.6-20261121.1795219732904"
   # @schema
   # type: object
   # required: true
@@ -323,7 +323,7 @@ images:
     # required: true
     # @schema
     # -- Container image tag for evaluation service
-    tag: "1.18.3-20261113.1794599280202"
+    tag: "1.18.4-20261121.1795219753154"
   # @schema
   # type: object
   # required: true
@@ -359,7 +359,7 @@ images:
     # required: true
     # @schema
     # -- Theme container image tag
-    tag: "1.4.4-20261112.1794482467022"
+    tag: "1.4.5-20261126.1795686270387"
   # @schema
   # type: object
   # required: true
@@ -394,7 +394,7 @@ images:
     # required: true
     # @schema
     # -- Goose container image tag
-    tag: "1.18.8-20261113.1794604939837"
+    tag: "1.18.9-20261121.1795219763502"
 
   # ============================================================================
   # 3RD PARTY IMAGES
