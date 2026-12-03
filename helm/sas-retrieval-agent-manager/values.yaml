@@ -253,7 +253,7 @@ images:
     # required: true
     # @schema
     # -- Container image tag for vectorization hub
-    tag: "1.18.13-20261124.1795535441063"
+    tag: "1.18.14-20261130.1796050589881"
   # @schema
   # type: object
   # required: true
