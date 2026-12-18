@@ -183,7 +183,7 @@ images:
     # required: true
     # @schema
     # -- Image tag (defaults to chart appVersion)
-    tag: "1.23.14-20261113.1794599371407"
+    tag: "1.24.9-20261209.1796841812664"
   # @schema
   # type: object
   # required: true
@@ -218,7 +218,7 @@ images:
     # required: true
     # @schema
     # -- Container image tag
-    tag: "1.16.26-20261117.1794951813382"
+    tag: "1.17.6-20261209.1796841977062"
   # @schema
   # type: object
   # required: true
@@ -253,7 +253,7 @@ images:
     # required: true
     # @schema
     # -- Container image tag for vectorization hub
-    tag: "1.18.12-20261117.1794946340931"
+    tag: "1.19.12-20261209.1796856974543"
   # @schema
   # type: object
   # required: true
@@ -288,7 +288,7 @@ images:
     # required: true
     # @schema
     # -- Container image tag for agent
-    tag: "1.21.5-20261113.1794599268880"
+    tag: "1.22.4-20261209.1796841721167"
   # @schema
   # type: object
   # required: true
@@ -323,7 +323,7 @@ images:
     # required: true
     # @schema
     # -- Container image tag for evaluation service
-    tag: "1.18.3-20261113.1794599280202"
+    tag: "1.19.4-20261210.1796918661769"
   # @schema
   # type: object
   # required: true
@@ -359,7 +359,7 @@ images:
     # required: true
     # @schema
     # -- Theme container image tag
-    tag: "1.4.4-20261112.1794482467022"
+    tag: "1.4.6-20261210.1796902402931"
   # @schema
   # type: object
   # required: true
@@ -394,7 +394,7 @@ images:
     # required: true
     # @schema
     # -- Goose container image tag
-    tag: "1.18.8-20261113.1794604939837"
+    tag: "1.19.2-20261209.1796832334396"
 
   # ============================================================================
   # 3RD PARTY IMAGES
@@ -695,10 +695,13 @@ ingress:
   # If not set, each chart uses its own host configuration
   domain: null
   # @schema
-  # type: [string,null]
+  # enum: ["nginx", "route", "contour", "gateway", null]
   # required: false
   # @schema
-  # -- Ingress controller class type (nginx, route, contour, or null)
+  # -- Ingress controller class type (nginx, route, contour, gateway, or null)
+  # `gateway` publishes Gateway API HTTPRoutes, and a Gateway of its own when
+  # `enableRootIngress` is true. It must be set explicitly; it is never
+  # inferred from `className`.
   classType: null
   # @schema
   # type: [string,null]
@@ -706,6 +709,9 @@ ingress:
   # @schema
   # -- Ingress controller class name
   # If not set, defaults are used based on classType
+  # For `classType: gateway` this is the GatewayClass of a Gateway this chart
+  # creates; `ingress.gateway.className` takes precedence. It is never placed
+  # on an HTTPRoute.
   className: null
   # @schema
   # type: object
@@ -1028,6 +1034,220 @@ ingress:
       # -- Name of the hub HTTPProxy. Defaults to `<fullname>-hub`.
       # Set this to adopt a hub already named in the other release's root.
       name: null
+
+  # @schema
+  # type: object
+  # required: false
+  # additionalProperties: false
+  # properties:
+  #   create:
+  #     type: boolean
+  #   name:
+  #     type: [string, null]
+  #   namespace:
+  #     type: [string, null]
+  #   className:
+  #     type: [string, null]
+  #   httpListenerName:
+  #     type: [string, null]
+  #   httpsListenerName:
+  #     type: [string, null]
+  #   referenceGrant:
+  #     type: object
+  #     additionalProperties: false
+  #     properties:
+  #       enabled:
+  #         type: boolean
+  #       name:
+  #         type: [string, null]
+  #   sectionName:
+  #     type: [string, null]
+  #   parentRefs:
+  #     type: array
+  #     items:
+  #       type: object
+  #   listeners:
+  #     type: array
+  #     items:
+  #       type: object
+  #   httpPort:
+  #     type: integer
+  #   httpsPort:
+  #     type: integer
+  #   httpsRedirect:
+  #     type: boolean
+  #   timeouts:
+  #     type: object
+  #     additionalProperties: true
+  #   annotations:
+  #     type: object
+  #     additionalProperties: true
+  #   infrastructure:
+  #     type: object
+  #     additionalProperties: true
+  #   extraRules:
+  #     type: array
+  #     items:
+  #       type: object
+  # @schema
+  # -- Gateway API settings. Only read when the resolved ingress class type is
+  # `gateway`. The chart publishes one HTTPRoute per component, and a Gateway
+  # of its own when `enableRootIngress` is true. Routes attach to a Gateway
+  # whose `allowedRoutes` permits this namespace.
+  gateway:
+    # @schema
+    # type: boolean
+    # required: false
+    # @schema
+    # -- Create the Gateway object, with its listeners, address and
+    # certificate. Off by default, so routes attach to an existing ingress
+    # Gateway rather than provision a second load balancer. Separate from
+    # `enableRootIngress`, which only decides whether this release serves `/`.
+    create: false
+    # @schema
+    # type: [string,null]
+    # required: false
+    # @schema
+    # -- Name of the Gateway. Created under this name when `create` is true;
+    # otherwise the existing Gateway these routes attach to. Defaults to
+    # `<fullname>-gateway`; when attaching, set it to the Gateway that serves
+    # the hostname, for example `envoy`.
+    name: null
+    # @schema
+    # type: [string,null]
+    # required: false
+    # @schema
+    # -- Namespace of that Gateway. Defaults to the release namespace.
+    # Always emitted on the parentRef: an omitted namespace resolves in the
+    # route's namespace and matches nothing.
+    namespace: null
+    # @schema
+    # type: [string,null]
+    # required: false
+    # @schema
+    # -- GatewayClass for a Gateway this chart creates. Falls back to
+    # `ingress.className`. Required when `create` is true; an unknown class
+    # leaves a Gateway that no controller reconciles. Ignored when attaching
+    # to an existing Gateway.
+    className: null
+    # @schema
+    # type: [string,null]
+    # required: false
+    # @schema
+    # -- Name of the existing Gateway's plain-HTTP listener. Required to
+    # publish the HTTP-to-HTTPS redirect when attaching to a Gateway this
+    # chart did not create: an unpinned redirect route also attaches to the
+    # HTTPS listener and redirects HTTPS to itself.
+    httpListenerName: null
+    # @schema
+    # type: [string,null]
+    # required: false
+    # @schema
+    # -- Name of the existing Gateway's HTTPS listener. Pins the bare-host
+    # redirect to that listener so it cannot answer on plain HTTP.
+    httpsListenerName: null
+    # @schema
+    # type: object
+    # required: false
+    # additionalProperties: false
+    # properties:
+    #   enabled:
+    #     type: boolean
+    #   name:
+    #     type: [string, null]
+    # @schema
+    # -- Let a Gateway in another namespace terminate TLS with this release's
+    # certificate. Rendered when `ingress.gateway.namespace` differs from the
+    # release namespace and TLS is on, scoped to the single Secret named by
+    # `ingress.tls.secretName`. The Gateway must still name this namespace in
+    # its `certificateRefs`.
+    referenceGrant:
+      # -- Whether to create the ReferenceGrant.
+      enabled: true
+      # -- Name of the ReferenceGrant. Defaults to `<fullname>-gateway-tls`.
+      name: null
+    # @schema
+    # type: [string,null]
+    # required: false
+    # @schema
+    # -- Listener to attach the component routes to, by name. Unset attaches
+    # to every listener whose hostname and protocol match.
+    sectionName: null
+    # @schema
+    # type: array
+    # required: false
+    # @schema
+    # -- Full override for the `parentRefs` of every component route, written
+    # through verbatim.
+    # When empty, one reference is built from `name`/`namespace`/`sectionName`.
+    # Example:
+    #   - name: envoy
+    #     namespace: envoy-gateway-system
+    parentRefs: []
+    # @schema
+    # type: array
+    # required: false
+    # @schema
+    # -- Full override for the listeners of a Gateway this chart creates. When
+    # empty the chart renders an HTTP listener, plus an HTTPS listener holding
+    # `ingress.tls.secretName` when TLS is enabled. Setting this disables the
+    # HTTP-to-HTTPS redirect and the listener pinning on the hostname routes.
+    listeners: []
+    # @schema
+    # type: integer
+    # required: false
+    # @schema
+    # -- Port of the generated HTTP listener.
+    httpPort: 80
+    # @schema
+    # type: integer
+    # required: false
+    # @schema
+    # -- Port of the generated HTTPS listener. Only used when TLS is enabled.
+    httpsPort: 443
+    # @schema
+    # type: boolean
+    # required: false
+    # @schema
+    # -- Publish an HTTPRoute redirecting the HTTP listener to HTTPS. Only
+    # applies when this release owns the Gateway and TLS is enabled. The HTTP
+    # listener is still created, so plain-HTTP clients get a redirect rather
+    # than a refused connection.
+    httpsRedirect: true
+    # @schema
+    # type: object
+    # required: false
+    # additionalProperties: true
+    # @schema
+    # -- HTTPRoute timeouts applied to the API route. Agent and evaluation
+    # calls can outlive the proxy default and return a 504 mid-request.
+    # Example: {request: 300s}
+    timeouts: {}
+    # @schema
+    # type: object
+    # required: false
+    # additionalProperties: true
+    # @schema
+    # -- Annotations for a Gateway this chart creates, for example
+    # `service.beta.kubernetes.io/azure-dns-label-name`. Applied only if the
+    # controller propagates Gateway annotations.
+    annotations: {}
+    # @schema
+    # type: object
+    # required: false
+    # additionalProperties: true
+    # @schema
+    # -- `spec.infrastructure` of a Gateway this chart creates: labels and
+    # annotations the controller puts on the Service and Deployment it
+    # generates.
+    infrastructure: {}
+    # @schema
+    # type: array
+    # required: false
+    # @schema
+    # -- Extra rules prepended to the hostname route, alongside the `/`
+    # redirect. Written through verbatim.
+    extraRules: []
 
   # @schema
   # type: object
@@ -3484,6 +3704,54 @@ iam:
   # type: object
   # @schema
   keycloak:
+    # @schema
+    # type: object
+    # required: false
+    # additionalProperties: false
+    # properties:
+    #   reconcileClientUrls:
+    #     type: boolean
+    #   extraRedirectUris:
+    #     type: array
+    #     items:
+    #       type: string
+    #   extraWebOrigins:
+    #     type: array
+    #     items:
+    #       type: string
+    # @schema
+    # -- Settings for the realm-update job, which runs after every install and
+    # upgrade.
+    realmUpdates:
+      # @schema
+      # type: boolean
+      # required: false
+      # @schema
+      # -- Rewrite the Keycloak clients' rootUrl, redirectUris and webOrigins
+      # from `ingress.domain` on every upgrade. The realm import sets those
+      # fields only when the realm is created, so without this a changed
+      # `ingress.domain` leaves the clients on the old hostname and logins
+      # fail. Turn it off to manage the clients by hand.
+      reconcileClientUrls: true
+      # @schema
+      # type: array
+      # required: false
+      # @schema
+      # -- Additional redirect URIs for the application client, kept alongside
+      # the one derived from `ingress.domain`. Reconciliation replaces the
+      # list rather than appending to it, so entries added in the admin
+      # console are removed on the next upgrade.
+      # Example:
+      #   - https://legacy.example.com/*
+      extraRedirectUris: []
+      # @schema
+      # type: array
+      # required: false
+      # @schema
+      # -- Additional web origins for the application client, kept alongside
+      # the one derived from `ingress.domain`. Same replacement semantics as
+      # `extraRedirectUris`.
+      extraWebOrigins: []
     config:
       # @schema
       # type: string
@@ -3648,7 +3916,25 @@ iam:
       # -- Resource limits for the container
       limits:
         # -- CPU limit
-        cpu: 500m
+        cpu: "2"
+        # -- Memory limit
+        memory: 768Mi
+      # -- Resource requests for the container
+      requests:
+        # -- CPU request
+        cpu: 50m
+        # -- Memory request
+        memory: 256Mi
+
+    # @schema
+    # $ref: "https://raw.githubusercontent.com/sassoftware/sas-retrieval-agent-manager-deployment/refs/heads/schemas/schemas/resources-schema.json"
+    # @schema
+    # -- The resources to allocate for the keycloak-build init container. The build runs `kc.sh build`, a short burst of highly parallel work, so a low CPU limit stretches it out: measured 33s at 500m against 7s at 4 CPUs. The request stays small because the burst is brief, so the pod's scheduled footprint does not change.
+    buildResources:
+      # -- Resource limits for the container
+      limits:
+        # -- CPU limit
+        cpu: "4"
         # -- Memory limit
         memory: 768Mi
       # -- Resource requests for the container
@@ -3668,29 +3954,36 @@ iam:
     # @schema
     # type: object
     # @schema
-    # -- Liveness probe configuration for Keycloak
+    # -- Startup probe configuration for Keycloak. The startup probe gates the liveness and readiness probes, so it alone decides how long Keycloak may take to boot. failureThreshold multiplied by periodSeconds is the total time allowed.
     startupProbe:
+      # @schema
+      # type: integer
+      # minimum: 1
+      # default: 60
+      # @schema
+      # -- Number of consecutive failures required to mark container as not ready. With periodSeconds 5 this allows 300 seconds for startup.
+      failureThreshold: 60
+      # @schema
+      # type: integer
+      # minimum: 0
+      # default: 10
+      # @schema
+      # -- Initial delay before starting probes. Keycloak needs about 20 seconds, so a long delay here only adds dead time before the service accepts traffic.
+      initialDelaySeconds: 10
       # @schema
       # type: integer
       # minimum: 1
       # default: 5
       # @schema
-      # -- Number of consecutive failures required to mark container as not ready
-      failureThreshold: 5
-      # @schema
-      # type: integer
-      # minimum: 0
-      # default: 240
-      # @schema
-      # -- Initial delay before starting probes
-      initialDelaySeconds: 240
+      # -- How often to perform the probe
+      periodSeconds: 5
       # @schema
       # type: integer
       # minimum: 1
-      # default: 30
+      # default: 5
       # @schema
-      # -- How often to perform the probe
-      periodSeconds: 30
+      # -- Probe timeout. Keep above 1 second: a CPU throttled container can take longer than a second to answer, and a timeout counts as a probe failure.
+      timeoutSeconds: 5
 
     # @schema
     # type: object
@@ -3707,10 +4000,10 @@ iam:
       # @schema
       # type: integer
       # minimum: 0
-      # default: 240
+      # default: 0
       # @schema
-      # -- Initial delay before starting probes
-      initialDelaySeconds: 240
+      # -- Initial delay before starting probes. Kubernetes holds the liveness probe until the startup probe succeeds, so this delay only adds time after Keycloak is already up.
+      initialDelaySeconds: 0
       # @schema
       # type: integer
       # minimum: 1
@@ -3718,6 +4011,13 @@ iam:
       # @schema
       # -- How often to perform the probe
       periodSeconds: 30
+      # @schema
+      # type: integer
+      # minimum: 1
+      # default: 5
+      # @schema
+      # -- Probe timeout. Keep above 1 second: a CPU throttled container can take longer than a second to answer, and repeated liveness timeouts restart the container.
+      timeoutSeconds: 5
 
     # @schema
     # type: object
@@ -3727,24 +4027,31 @@ iam:
       # @schema
       # type: integer
       # minimum: 1
-      # default: 5
+      # default: 3
       # @schema
       # -- Number of consecutive failures required to mark container as not ready
-      failureThreshold: 5
+      failureThreshold: 3
       # @schema
       # type: integer
       # minimum: 0
-      # default: 240
+      # default: 0
       # @schema
-      # -- Initial delay before starting probes
-      initialDelaySeconds: 240
+      # -- Initial delay before starting probes. Kubernetes holds the readiness probe until the startup probe succeeds, so this delay only keeps traffic away from a pod that is already serving.
+      initialDelaySeconds: 0
       # @schema
       # type: integer
       # minimum: 1
-      # default: 30
+      # default: 10
       # @schema
       # -- How often to perform the probe
-      periodSeconds: 30
+      periodSeconds: 10
+      # @schema
+      # type: integer
+      # minimum: 1
+      # default: 5
+      # @schema
+      # -- Probe timeout. Keep above 1 second: a CPU throttled container can take longer than a second to answer, and a timeout counts as a probe failure.
+      timeoutSeconds: 5
 
     # @schema
     # $ref: "https://raw.githubusercontent.com/sassoftware/sas-retrieval-agent-manager-deployment/refs/heads/schemas/schemas/autoscaling-schema.json"
@@ -3919,6 +4226,27 @@ iam:
     extraJwtIssuers: []
     # - issuer: "https://viya.example.com/SASLogon/oauth/token"
     #   audience: "sas.cli"
+
+    # @schema
+    # type: object
+    # @schema
+    # -- OAuth2 Proxy session cookie. Give each release on one domain a different cookie name and path.
+    # Releases with the same cookie name and path replace the sessions of each other.
+    # A change to these values restarts the OAuth2 Proxy containers. Users must sign in again.
+    cookie:
+      # @schema
+      # type: string
+      # minLength: 1
+      # pattern: "^[A-Za-z0-9_-]+$"
+      # @schema
+      # -- Name of the session cookie (OAuth2 Proxy `cookie_name`)
+      name: "retagentmgr_oauth2_proxy"
+      # @schema
+      # type: string
+      # pattern: "^/"
+      # @schema
+      # -- Path of the session cookie (OAuth2 Proxy `cookie_path`). Use a path that contains the UI, API, and PostgREST paths of the release.
+      path: "/"
 
 # @schema
 # type: object

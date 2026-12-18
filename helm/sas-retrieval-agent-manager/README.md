@@ -1,6 +1,6 @@
 # sas-retrieval-agent-manager
 
-![Version: 2026.11.0](https://img.shields.io/badge/Version-2026.11.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.11.0](https://img.shields.io/badge/AppVersion-2026.11.0-informational?style=flat-square)
+![Version: 2026.12.0](https://img.shields.io/badge/Version-2026.12.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.12.0](https://img.shields.io/badge/AppVersion-2026.12.0-informational?style=flat-square)
 
 A comprehensive Helm chart for deploying SAS Retrieval Agent Manager (RAM) platform. Provides AI-powered document retrieval, processing, and management capabilities with integrated authentication, file management, and vector search functionality.
 
@@ -332,13 +332,20 @@ Kubernetes: `>=1.24.0-0`
 | db.upgrade.serviceAccount.name | string | `"retrieval-agent-manager-upgrade-cleanup"` | The name of the service account to use. |
 | db.upgrade.tolerations | list | `[]` | Tolerations for pod assignment |
 | extraObjects | list | `[]` | Extra Kubernetes objects to deploy alongside the main chart Allows deployment of additional secrets, configmaps, or custom resources |
-| iam | object | `{"keycloak":{"affinity":{"nodeAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"preference":{"matchExpressions":[{"key":"sas.com/deployment","operator":"In","values":["retrieval-agent-manager"]}]},"weight":1},{"preference":{"matchExpressions":[{"key":"workload.sas.com/class","operator":"In","values":["ram"]}]},"weight":2}]}},"autoscaling":{"enabled":false,"maxReplicas":100,"minReplicas":1,"targetCPUUtilizationPercentage":80},"config":{"adminRole":"sas-iot-admin","clientId":"sas-ram-app","clientSecret":"","cookieSecret":"","proxy":"edge","realm":"sas-iot","secret_path":"/mnt/config/keycloak","serviceaccountsEnabled":false,"strictHostname":true,"theme":"sasblue","userRole":"sas-iot-user"},"livenessProbe":{"failureThreshold":5,"initialDelaySeconds":240,"periodSeconds":30},"nodeSelector":{},"podAnnotations":{},"podLabels":{},"podSecurityContext":{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"readinessProbe":{"failureThreshold":5,"initialDelaySeconds":240,"periodSeconds":30},"replicaCount":2,"resources":{"limits":{"cpu":"500m","memory":"768Mi"},"requests":{"cpu":"50m","memory":"256Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"add":[],"drop":["ALL"]},"privileged":false,"readOnlyRootFilesystem":true,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"service":{"port":8080,"type":"ClusterIP"},"serviceAccount":{"annotations":{},"automount":true,"create":true,"name":"retrieval-agent-manager-keycloak"},"startupProbe":{"failureThreshold":5,"initialDelaySeconds":240,"periodSeconds":30},"tolerations":[],"useHttpProbes":false,"volumeMounts":[],"volumes":[]},"oauthProxy":{"extraJwtIssuers":[],"resources":{"limits":{"cpu":"50m","memory":"32Mi"},"requests":{"cpu":"25m","memory":"16Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"add":[],"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccount":{"annotations":{},"automount":true,"create":true,"name":"oauth2-proxy"},"volumeMounts":[],"volumes":[]}}` | SAS Retrieval Agent Manager IAM: Authentication services |
+| iam | object | `{"keycloak":{"affinity":{"nodeAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"preference":{"matchExpressions":[{"key":"sas.com/deployment","operator":"In","values":["retrieval-agent-manager"]}]},"weight":1},{"preference":{"matchExpressions":[{"key":"workload.sas.com/class","operator":"In","values":["ram"]}]},"weight":2}]}},"autoscaling":{"enabled":false,"maxReplicas":100,"minReplicas":1,"targetCPUUtilizationPercentage":80},"buildResources":{"limits":{"cpu":"4","memory":"768Mi"},"requests":{"cpu":"50m","memory":"256Mi"}},"config":{"adminRole":"sas-iot-admin","clientId":"sas-ram-app","clientSecret":"","cookieSecret":"","proxy":"edge","realm":"sas-iot","secret_path":"/mnt/config/keycloak","serviceaccountsEnabled":false,"strictHostname":true,"theme":"sasblue","userRole":"sas-iot-user"},"livenessProbe":{"failureThreshold":5,"initialDelaySeconds":0,"periodSeconds":30,"timeoutSeconds":5},"nodeSelector":{},"podAnnotations":{},"podLabels":{},"podSecurityContext":{"fsGroup":10001,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"readinessProbe":{"failureThreshold":3,"initialDelaySeconds":0,"periodSeconds":10,"timeoutSeconds":5},"realmUpdates":{"extraRedirectUris":[],"extraWebOrigins":[],"reconcileClientUrls":true},"replicaCount":2,"resources":{"limits":{"cpu":"2","memory":"768Mi"},"requests":{"cpu":"50m","memory":"256Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"add":[],"drop":["ALL"]},"privileged":false,"readOnlyRootFilesystem":true,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"service":{"port":8080,"type":"ClusterIP"},"serviceAccount":{"annotations":{},"automount":true,"create":true,"name":"retrieval-agent-manager-keycloak"},"startupProbe":{"failureThreshold":60,"initialDelaySeconds":10,"periodSeconds":5,"timeoutSeconds":5},"tolerations":[],"useHttpProbes":false,"volumeMounts":[],"volumes":[]},"oauthProxy":{"cookie":{"name":"retagentmgr_oauth2_proxy","path":"/"},"extraJwtIssuers":[],"resources":{"limits":{"cpu":"50m","memory":"32Mi"},"requests":{"cpu":"25m","memory":"16Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"add":[],"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccount":{"annotations":{},"automount":true,"create":true,"name":"oauth2-proxy"},"volumeMounts":[],"volumes":[]}}` | SAS Retrieval Agent Manager IAM: Authentication services |
 | iam.keycloak.affinity | object | `{"nodeAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"preference":{"matchExpressions":[{"key":"sas.com/deployment","operator":"In","values":["retrieval-agent-manager"]}]},"weight":1},{"preference":{"matchExpressions":[{"key":"workload.sas.com/class","operator":"In","values":["ram"]}]},"weight":2}]}}` | Map of node/pod affinities |
 | iam.keycloak.autoscaling | object | `{"enabled":false,"maxReplicas":100,"minReplicas":1,"targetCPUUtilizationPercentage":80}` | Horizontal Pod Autoscaler configuration |
 | iam.keycloak.autoscaling.enabled | bool | `false` | Enable horizontal pod autoscaling |
 | iam.keycloak.autoscaling.maxReplicas | int | `100` | Maximum number of replicas |
 | iam.keycloak.autoscaling.minReplicas | int | `1` | Minimum number of replicas |
 | iam.keycloak.autoscaling.targetCPUUtilizationPercentage | int | `80` | Target CPU utilization percentage for scaling |
+| iam.keycloak.buildResources | object | `{"limits":{"cpu":"4","memory":"768Mi"},"requests":{"cpu":"50m","memory":"256Mi"}}` | The resources to allocate for the keycloak-build init container. The build runs `kc.sh build`, a short burst of highly parallel work, so a low CPU limit stretches it out: measured 33s at 500m against 7s at 4 CPUs. The request stays small because the burst is brief, so the pod's scheduled footprint does not change. |
+| iam.keycloak.buildResources.limits | object | `{"cpu":"4","memory":"768Mi"}` | Resource limits for the container |
+| iam.keycloak.buildResources.limits.cpu | string | `"4"` | CPU limit |
+| iam.keycloak.buildResources.limits.memory | string | `"768Mi"` | Memory limit |
+| iam.keycloak.buildResources.requests | object | `{"cpu":"50m","memory":"256Mi"}` | Resource requests for the container |
+| iam.keycloak.buildResources.requests.cpu | string | `"50m"` | CPU request |
+| iam.keycloak.buildResources.requests.memory | string | `"256Mi"` | Memory request |
 | iam.keycloak.config.adminRole | string | `"sas-iot-admin"` | Admin role name in Keycloak |
 | iam.keycloak.config.clientId | string | `"sas-ram-app"` | OAuth2 client ID for the application |
 | iam.keycloak.config.clientSecret | string | `""` | OAuth2 client secret for the application. This value must not be empty when secret validation is active. |
@@ -350,10 +357,11 @@ Kubernetes: `>=1.24.0-0`
 | iam.keycloak.config.strictHostname | bool | `true` | Whether to enforce strict hostname checking |
 | iam.keycloak.config.theme | string | `"sasblue"` | Keycloak theme to use |
 | iam.keycloak.config.userRole | string | `"sas-iot-user"` | User role name in Keycloak |
-| iam.keycloak.livenessProbe | object | `{"failureThreshold":5,"initialDelaySeconds":240,"periodSeconds":30}` | Liveness probe configuration for Keycloak |
+| iam.keycloak.livenessProbe | object | `{"failureThreshold":5,"initialDelaySeconds":0,"periodSeconds":30,"timeoutSeconds":5}` | Liveness probe configuration for Keycloak |
 | iam.keycloak.livenessProbe.failureThreshold | int | `5` | Number of consecutive failures required to mark container as not ready |
-| iam.keycloak.livenessProbe.initialDelaySeconds | int | `240` | Initial delay before starting probes |
+| iam.keycloak.livenessProbe.initialDelaySeconds | int | `0` | Initial delay before starting probes. Kubernetes holds the liveness probe until the startup probe succeeds, so this delay only adds time after Keycloak is already up. |
 | iam.keycloak.livenessProbe.periodSeconds | int | `30` | How often to perform the probe |
+| iam.keycloak.livenessProbe.timeoutSeconds | int | `5` | Probe timeout. Keep above 1 second: a CPU throttled container can take longer than a second to answer, and repeated liveness timeouts restart the container. |
 | iam.keycloak.nodeSelector | object | `{}` | Node labels for pod assignment |
 | iam.keycloak.podAnnotations | object | `{}` | Annotations to add to the pods |
 | iam.keycloak.podLabels | object | `{}` | Labels to add to the pods |
@@ -363,14 +371,19 @@ Kubernetes: `>=1.24.0-0`
 | iam.keycloak.podSecurityContext.runAsNonRoot | bool | `true` | Indicates that the container must be run as a non-root user |
 | iam.keycloak.podSecurityContext.runAsUser | int | `10001` | User ID to run the entrypoint of the container process |
 | iam.keycloak.podSecurityContext.seccompProfile | object | `{"type":"RuntimeDefault"}` | Seccomp profile for the pod |
-| iam.keycloak.readinessProbe | object | `{"failureThreshold":5,"initialDelaySeconds":240,"periodSeconds":30}` | Readiness probe configuration for Keycloak |
-| iam.keycloak.readinessProbe.failureThreshold | int | `5` | Number of consecutive failures required to mark container as not ready |
-| iam.keycloak.readinessProbe.initialDelaySeconds | int | `240` | Initial delay before starting probes |
-| iam.keycloak.readinessProbe.periodSeconds | int | `30` | How often to perform the probe |
+| iam.keycloak.readinessProbe | object | `{"failureThreshold":3,"initialDelaySeconds":0,"periodSeconds":10,"timeoutSeconds":5}` | Readiness probe configuration for Keycloak |
+| iam.keycloak.readinessProbe.failureThreshold | int | `3` | Number of consecutive failures required to mark container as not ready |
+| iam.keycloak.readinessProbe.initialDelaySeconds | int | `0` | Initial delay before starting probes. Kubernetes holds the readiness probe until the startup probe succeeds, so this delay only keeps traffic away from a pod that is already serving. |
+| iam.keycloak.readinessProbe.periodSeconds | int | `10` | How often to perform the probe |
+| iam.keycloak.readinessProbe.timeoutSeconds | int | `5` | Probe timeout. Keep above 1 second: a CPU throttled container can take longer than a second to answer, and a timeout counts as a probe failure. |
+| iam.keycloak.realmUpdates | object | `{"extraRedirectUris":[],"extraWebOrigins":[],"reconcileClientUrls":true}` | Settings for the realm-update job, which runs after every install and upgrade. |
+| iam.keycloak.realmUpdates.extraRedirectUris | list | `[]` | Additional redirect URIs for the application client, kept alongside the one derived from `ingress.domain`. Reconciliation replaces the list rather than appending to it, so entries added in the admin console are removed on the next upgrade. Example:   - https://legacy.example.com/* |
+| iam.keycloak.realmUpdates.extraWebOrigins | list | `[]` | Additional web origins for the application client, kept alongside the one derived from `ingress.domain`. Same replacement semantics as `extraRedirectUris`. |
+| iam.keycloak.realmUpdates.reconcileClientUrls | bool | `true` | Rewrite the Keycloak clients' rootUrl, redirectUris and webOrigins from `ingress.domain` on every upgrade. The realm import sets those fields only when the realm is created, so without this a changed `ingress.domain` leaves the clients on the old hostname and logins fail. Turn it off to manage the clients by hand. |
 | iam.keycloak.replicaCount | int | `2` | Number of replicas to run. Chart is not designed to scale horizontally, use at your own risk |
-| iam.keycloak.resources | object | `{"limits":{"cpu":"500m","memory":"768Mi"},"requests":{"cpu":"50m","memory":"256Mi"}}` | The resources to allocate for the Keycloak container |
-| iam.keycloak.resources.limits | object | `{"cpu":"500m","memory":"768Mi"}` | Resource limits for the container |
-| iam.keycloak.resources.limits.cpu | string | `"500m"` | CPU limit |
+| iam.keycloak.resources | object | `{"limits":{"cpu":"2","memory":"768Mi"},"requests":{"cpu":"50m","memory":"256Mi"}}` | The resources to allocate for the Keycloak container |
+| iam.keycloak.resources.limits | object | `{"cpu":"2","memory":"768Mi"}` | Resource limits for the container |
+| iam.keycloak.resources.limits.cpu | string | `"2"` | CPU limit |
 | iam.keycloak.resources.limits.memory | string | `"768Mi"` | Memory limit |
 | iam.keycloak.resources.requests | object | `{"cpu":"50m","memory":"256Mi"}` | Resource requests for the container |
 | iam.keycloak.resources.requests.cpu | string | `"50m"` | CPU request |
@@ -392,15 +405,19 @@ Kubernetes: `>=1.24.0-0`
 | iam.keycloak.serviceAccount.automount | bool | `true` | Automatically mount a ServiceAccount's API credentials |
 | iam.keycloak.serviceAccount.create | bool | `true` | Specifies whether a service account should be created |
 | iam.keycloak.serviceAccount.name | string | `"retrieval-agent-manager-keycloak"` | The name of the service account to use. |
-| iam.keycloak.startupProbe | object | `{"failureThreshold":5,"initialDelaySeconds":240,"periodSeconds":30}` | Liveness probe configuration for Keycloak |
-| iam.keycloak.startupProbe.failureThreshold | int | `5` | Number of consecutive failures required to mark container as not ready |
-| iam.keycloak.startupProbe.initialDelaySeconds | int | `240` | Initial delay before starting probes |
-| iam.keycloak.startupProbe.periodSeconds | int | `30` | How often to perform the probe |
+| iam.keycloak.startupProbe | object | `{"failureThreshold":60,"initialDelaySeconds":10,"periodSeconds":5,"timeoutSeconds":5}` | Startup probe configuration for Keycloak. The startup probe gates the liveness and readiness probes, so it alone decides how long Keycloak may take to boot. failureThreshold multiplied by periodSeconds is the total time allowed. |
+| iam.keycloak.startupProbe.failureThreshold | int | `60` | Number of consecutive failures required to mark container as not ready. With periodSeconds 5 this allows 300 seconds for startup. |
+| iam.keycloak.startupProbe.initialDelaySeconds | int | `10` | Initial delay before starting probes. Keycloak needs about 20 seconds, so a long delay here only adds dead time before the service accepts traffic. |
+| iam.keycloak.startupProbe.periodSeconds | int | `5` | How often to perform the probe |
+| iam.keycloak.startupProbe.timeoutSeconds | int | `5` | Probe timeout. Keep above 1 second: a CPU throttled container can take longer than a second to answer, and a timeout counts as a probe failure. |
 | iam.keycloak.tolerations | list | `[]` | Tolerations for pod assignment |
 | iam.keycloak.useHttpProbes | bool | `false` | Use HTTP for Keycloak health probes and the management interface on port 9000. The default probes use HTTPS. |
 | iam.keycloak.volumeMounts | list | `[]` | Additional volumeMounts on the output Deployment definition |
 | iam.keycloak.volumes | list | `[]` | Additional volumes on the output Deployment definition |
-| iam.oauthProxy | object | `{"extraJwtIssuers":[],"resources":{"limits":{"cpu":"50m","memory":"32Mi"},"requests":{"cpu":"25m","memory":"16Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"add":[],"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccount":{"annotations":{},"automount":true,"create":true,"name":"oauth2-proxy"},"volumeMounts":[],"volumes":[]}` | OAuth2 Proxy configuration for authentication |
+| iam.oauthProxy | object | `{"cookie":{"name":"retagentmgr_oauth2_proxy","path":"/"},"extraJwtIssuers":[],"resources":{"limits":{"cpu":"50m","memory":"32Mi"},"requests":{"cpu":"25m","memory":"16Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"add":[],"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccount":{"annotations":{},"automount":true,"create":true,"name":"oauth2-proxy"},"volumeMounts":[],"volumes":[]}` | OAuth2 Proxy configuration for authentication |
+| iam.oauthProxy.cookie | object | `{"name":"retagentmgr_oauth2_proxy","path":"/"}` | OAuth2 Proxy session cookie. Give each release on one domain a different cookie name and path. Releases with the same cookie name and path replace the sessions of each other. A change to these values restarts the OAuth2 Proxy containers. Users must sign in again. |
+| iam.oauthProxy.cookie.name | string | `"retagentmgr_oauth2_proxy"` | Name of the session cookie (OAuth2 Proxy `cookie_name`) |
+| iam.oauthProxy.cookie.path | string | `"/"` | Path of the session cookie (OAuth2 Proxy `cookie_path`). Use a path that contains the UI, API, and PostgREST paths of the release. |
 | iam.oauthProxy.extraJwtIssuers | list | `[]` | Additional trusted JWT issuers for bearer-token auth (OAuth2 Proxy's `extra_jwt_issuers`) |
 | iam.oauthProxy.resources | object | `{"limits":{"cpu":"50m","memory":"32Mi"},"requests":{"cpu":"25m","memory":"16Mi"}}` | The resources to allocate for the OAuth2 Proxy container |
 | iam.oauthProxy.resources.limits | object | `{"cpu":"50m","memory":"32Mi"}` | Resource limits for the OAuth2 Proxy container |
@@ -424,31 +441,31 @@ Kubernetes: `>=1.24.0-0`
 | iam.oauthProxy.serviceAccount.name | string | `"oauth2-proxy"` | The name of the service account to use for OAuth2 Proxy |
 | iam.oauthProxy.volumeMounts | list | `[]` | Additional volumeMounts on the OAuth2 Proxy Deployment definition |
 | iam.oauthProxy.volumes | list | `[]` | Additional volumes on the OAuth2 Proxy Deployment definition |
-| images.agent | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-agent"},"tag":"1.21.5-20261113.1794599268880"}` | Container image configuration for RAM agents |
+| images.agent | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-agent"},"tag":"1.22.4-20261209.1796841721167"}` | Container image configuration for RAM agents |
 | images.agent.pullPolicy | string | `"IfNotPresent"` | Image pull policy for agent container |
 | images.agent.repo.base | string | `"cr.sas.com"` | Container registry base URL for agent |
 | images.agent.repo.path | string | `"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-agent"` | Container image path/name for agent |
-| images.agent.tag | string | `"1.21.5-20261113.1794599268880"` | Container image tag for agent |
-| images.api | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager"},"tag":"1.23.14-20261113.1794599371407"}` | Container image configuration for the RAM API |
+| images.agent.tag | string | `"1.22.4-20261209.1796841721167"` | Container image tag for agent |
+| images.api | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager"},"tag":"1.24.9-20261209.1796841812664"}` | Container image configuration for the RAM API |
 | images.api.pullPolicy | string | `"IfNotPresent"` | Image pull policy for API container |
 | images.api.repo.base | string | `"cr.sas.com"` | SAS container registry |
 | images.api.repo.path | string | `"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager"` | SAS API image |
-| images.api.tag | string | `"1.23.14-20261113.1794599371407"` | Image tag (defaults to chart appVersion) |
+| images.api.tag | string | `"1.24.9-20261209.1796841812664"` | Image tag (defaults to chart appVersion) |
 | images.embedding | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"ghcr.io","path":"huggingface/text-embeddings-inference"},"tag":"cpu-1.8.3"}` | Container image configuration for embedding model inference |
 | images.embedding.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | images.embedding.repo.base | string | `"ghcr.io"` | Container registry base URL for embedding model inference |
 | images.embedding.repo.path | string | `"huggingface/text-embeddings-inference"` | Container image path/name for embedding model inference |
 | images.embedding.tag | string | `"cpu-1.8.3"` | Container image tag for embedding model inference with CPU |
-| images.eval | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-evaluation"},"tag":"1.18.3-20261113.1794599280202"}` | Container image configuration for evaluations |
+| images.eval | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-evaluation"},"tag":"1.19.4-20261210.1796918661769"}` | Container image configuration for evaluations |
 | images.eval.pullPolicy | string | `"IfNotPresent"` | Image pull policy for eval container |
 | images.eval.repo.base | string | `"cr.sas.com"` | Container registry base URL for evaluation service |
 | images.eval.repo.path | string | `"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-evaluation"` | Container image path/name for evaluation service |
-| images.eval.tag | string | `"1.18.3-20261113.1794599280202"` | Container image tag for evaluation service |
-| images.goose | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-db-migration"},"tag":"1.18.8-20261113.1794604939837"}` | Goose migration tool container image configuration |
+| images.eval.tag | string | `"1.19.4-20261210.1796918661769"` | Container image tag for evaluation service |
+| images.goose | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-db-migration"},"tag":"1.19.2-20261209.1796832334396"}` | Goose migration tool container image configuration |
 | images.goose.pullPolicy | string | `"IfNotPresent"` | Image pull policy for Goose container |
 | images.goose.repo.base | string | `"cr.sas.com"` | Container registry base URL for Goose |
 | images.goose.repo.path | string | `"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-db-migration"` | Container image path/name for Goose |
-| images.goose.tag | string | `"1.18.8-20261113.1794604939837"` | Goose container image tag |
+| images.goose.tag | string | `"1.19.2-20261209.1796832334396"` | Goose container image tag |
 | images.imagePullSecrets | list | `[]` | Global image pull secrets for accessing private container registries Applied to all sub-charts that reference private registries |
 | images.keycloak | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"quay.io","path":"keycloak/keycloak"},"tag":"26.7.3"}` | Container image configuration for Keycloak |
 | images.keycloak.pullPolicy | string | `"IfNotPresent"` | Image pull policy for Keycloak container |
@@ -485,29 +502,29 @@ Kubernetes: `>=1.24.0-0`
 | images.postgrest.tag | string | `"v16.2"` | Image tag (defaults to chart appVersion) |
 | images.repo | object | `{"base":null}` | Image repository details (useful for private registries) |
 | images.repo.base | string | `nil` | Base container registry URL (used when mirrorring images) |
-| images.theme | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-iot-keycloak-theme"},"tag":"1.4.4-20261112.1794482467022"}` | Custom theme container image configuration |
+| images.theme | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-iot-keycloak-theme"},"tag":"1.4.6-20261210.1796902402931"}` | Custom theme container image configuration |
 | images.theme.pullPolicy | string | `"IfNotPresent"` | Image pull policy for theme container |
 | images.theme.repo | object | `{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-iot-keycloak-theme"}` | Container image configuration for the SAS Keycloak theme |
 | images.theme.repo.base | string | `"cr.sas.com"` | Container registry base URL for theme |
 | images.theme.repo.path | string | `"viya-4-x64_oci_linux_2-docker/sas-iot-keycloak-theme"` | Container image path/name for theme |
-| images.theme.tag | string | `"1.4.4-20261112.1794482467022"` | Theme container image tag |
-| images.ui | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-app"},"tag":"1.16.26-20261117.1794951813382"}` | Container image configuration for UI |
+| images.theme.tag | string | `"1.4.6-20261210.1796902402931"` | Theme container image tag |
+| images.ui | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-app"},"tag":"1.17.6-20261209.1796841977062"}` | Container image configuration for UI |
 | images.ui.pullPolicy | string | `"IfNotPresent"` | Image pull policy for UI container |
 | images.ui.repo.base | string | `"cr.sas.com"` | Container registry base URL |
 | images.ui.repo.path | string | `"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-app"` | Container image path/name |
-| images.ui.tag | string | `"1.16.26-20261117.1794951813382"` | Container image tag |
-| images.vectorizationHub | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-vectorization-hub"},"tag":"1.18.12-20261117.1794946340931"}` | Container image configuration for vectorization hub |
+| images.ui.tag | string | `"1.17.6-20261209.1796841977062"` | Container image tag |
+| images.vectorizationHub | object | `{"pullPolicy":"IfNotPresent","repo":{"base":"cr.sas.com","path":"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-vectorization-hub"},"tag":"1.19.12-20261209.1796856974543"}` | Container image configuration for vectorization hub |
 | images.vectorizationHub.pullPolicy | string | `"IfNotPresent"` | Image pull policy for vectorization hub container |
 | images.vectorizationHub.repo.base | string | `"cr.sas.com"` | Container registry base URL for vectorization hub |
 | images.vectorizationHub.repo.path | string | `"viya-4-x64_oci_linux_2-docker/sas-retrieval-agent-manager-vectorization-hub"` | Container image path/name for vectorization hub |
-| images.vectorizationHub.tag | string | `"1.18.12-20261117.1794946340931"` | Container image tag for vectorization hub |
-| ingress | object | `{"annotations":{},"api":{"annotations":{},"paths":["/SASRetrievalAgentManager/api"]},"className":null,"classType":null,"contour":{"addons":[],"extraRoutes":[],"hub":{"name":null},"includes":[],"redirectBarePrefix":true,"redirectStatusCode":302,"root":{"name":null},"timeoutPolicy":{}},"domain":null,"enableRootIngress":true,"enabled":true,"keycloak":{"paths":["/SASRetrievalAgentManager/auth","/SASRetrievalAgentManager/auth/realms","/SASRetrievalAgentManager/auth/resources"]},"keycloakAdmin":{"paths":["/SASRetrievalAgentManager/auth/admin"]},"oauthProxy":{"logoutPaths":["/SASRetrievalAgentManager/logout"],"paths":["/SASRetrievalAgentManager/oauth2"]},"postgrest":{"annotations":{},"paths":["/SASRetrievalAgentManager/postgrest","/SASRetrievalAgentManager/postgrest/monitoring"]},"tls":{"caCertificate":"","certManager":{"dnsNames":[],"duration":null,"enabled":false,"issuerRef":{"kind":"ClusterIssuer","name":""},"renewBefore":null},"certificate":"","enabled":true,"insecureEdgeTerminationPolicy":"","key":"","secretName":"","termination":""},"ui":{"annotations":{},"paths":["/SASRetrievalAgentManager"]}}` | Ingress configuration for all services |
+| images.vectorizationHub.tag | string | `"1.19.12-20261209.1796856974543"` | Container image tag for vectorization hub |
+| ingress | object | `{"annotations":{},"api":{"annotations":{},"paths":["/SASRetrievalAgentManager/api"]},"className":null,"classType":null,"contour":{"addons":[],"extraRoutes":[],"hub":{"name":null},"includes":[],"redirectBarePrefix":true,"redirectStatusCode":302,"root":{"name":null},"timeoutPolicy":{}},"domain":null,"enableRootIngress":true,"enabled":true,"gateway":{"annotations":{},"className":null,"create":false,"extraRules":[],"httpListenerName":null,"httpPort":80,"httpsListenerName":null,"httpsPort":443,"httpsRedirect":true,"infrastructure":{},"listeners":[],"name":null,"namespace":null,"parentRefs":[],"referenceGrant":{"enabled":true,"name":null},"sectionName":null,"timeouts":{}},"keycloak":{"paths":["/SASRetrievalAgentManager/auth","/SASRetrievalAgentManager/auth/realms","/SASRetrievalAgentManager/auth/resources"]},"keycloakAdmin":{"paths":["/SASRetrievalAgentManager/auth/admin"]},"oauthProxy":{"logoutPaths":["/SASRetrievalAgentManager/logout"],"paths":["/SASRetrievalAgentManager/oauth2"]},"postgrest":{"annotations":{},"paths":["/SASRetrievalAgentManager/postgrest","/SASRetrievalAgentManager/postgrest/monitoring"]},"tls":{"caCertificate":"","certManager":{"dnsNames":[],"duration":null,"enabled":false,"issuerRef":{"kind":"ClusterIssuer","name":""},"renewBefore":null},"certificate":"","enabled":true,"insecureEdgeTerminationPolicy":"","key":"","secretName":"","termination":""},"ui":{"annotations":{},"paths":["/SASRetrievalAgentManager"]}}` | Ingress configuration for all services |
 | ingress.annotations | object | `{}` | Annotations applied to all ingress resources Default nginx annotations are defined in templates/ingress/_nginx.tpl Add annotations here to override defaults or add new ones |
 | ingress.api | object | `{"annotations":{},"paths":["/SASRetrievalAgentManager/api"]}` | API ingress configuration Default annotations defined in templates/ingress/_nginx.tpl (nginx.default.annotations.api) |
 | ingress.api.annotations | object | `{}` | Additional annotations for the API ingress (override or extend defaults) |
 | ingress.api.paths | list | `["/SASRetrievalAgentManager/api"]` | API ingress paths configuration |
-| ingress.className | string | `nil` | Ingress controller class name If not set, defaults are used based on classType |
-| ingress.classType | string | `nil` | Ingress controller class type (nginx, route, contour, or null) |
+| ingress.className | string | `nil` | Ingress controller class name If not set, defaults are used based on classType For `classType: gateway` this is the GatewayClass of a Gateway this chart creates; `ingress.gateway.className` takes precedence. It is never placed on an HTTPRoute. |
+| ingress.classType | string | `nil` | Ingress controller class type (nginx, route, contour, gateway, or null) `gateway` publishes Gateway API HTTPRoutes, and a Gateway of its own when `enableRootIngress` is true. It must be set explicitly; it is never inferred from `className`. |
 | ingress.contour | object | `{"addons":[],"extraRoutes":[],"hub":{"name":null},"includes":[],"redirectBarePrefix":true,"redirectStatusCode":302,"root":{"name":null},"timeoutPolicy":{}}` | Contour-specific settings. Only read when the resolved ingress class type is `contour`. Under Contour this chart publishes a root HTTPProxy that owns the FQDN plus one child per component, rather than a single combined object, so the hostname stays open to charts shipped outside this one. |
 | ingress.contour.addons | list | `[]` | Add-ons published under a path prefix this release assigns, for children that cannot carry an absolute prefix themselves -- a stock upstream chart that only knows how to serve `/`. The include carries `conditions: [{prefix}]` and Contour concatenates it with the child's own, so a child matching `/` is served at `<prefix>/`. The child must set no virtualhost (it inherits this hostname and its certificate) and MUST set `ingressClassName`, or Contour ignores it silently -- the child sits at `NotReconciled` while the parent reports `IncludeNotFound`, pointing the error at the wrong object. Attaches to the root when this release owns it, and to the hub when a foreign root does, so it is one values change in either mode. The render fails rather than publishing a path map that cannot work: a prefix of `/`, a prefix this release already serves, or two add-ons on one prefix. Example:   - name: litellm     namespace: litellm     prefix: /litellm |
 | ingress.contour.extraRoutes | list | `[]` | Extra routes appended to whichever object carries this release's delegations -- the root when it owns the hostname, the hub otherwise. An escape hatch for a route that belongs to the hostname rather than to any component. Written through verbatim, so it is on you to keep it valid. |
@@ -522,6 +539,26 @@ Kubernetes: `>=1.24.0-0`
 | ingress.domain | string | `nil` | Default domain/host for ingress resources If not set, each chart uses its own host configuration |
 | ingress.enableRootIngress | bool | `true` | Whether RAM owns the root of the hostname. When true the chart answers at `/` (for Contour it creates the root HTTPProxy that owns the FQDN and the certificate; for nginx it sets the app-root annotation). Set it false when another release already owns the hostname -- on a cluster running SAS Viya that is `sas-httpproxy-root`. RAM then publishes only its child HTTPProxies, and that root must include them; `helm install` prints the exact fragment to add. |
 | ingress.enabled | bool | `true` | Enable ingress resources globally |
+| ingress.gateway | object | `{"annotations":{},"className":null,"create":false,"extraRules":[],"httpListenerName":null,"httpPort":80,"httpsListenerName":null,"httpsPort":443,"httpsRedirect":true,"infrastructure":{},"listeners":[],"name":null,"namespace":null,"parentRefs":[],"referenceGrant":{"enabled":true,"name":null},"sectionName":null,"timeouts":{}}` | Gateway API settings. Only read when the resolved ingress class type is `gateway`. The chart publishes one HTTPRoute per component, and a Gateway of its own when `enableRootIngress` is true. Routes attach to a Gateway whose `allowedRoutes` permits this namespace. |
+| ingress.gateway.annotations | object | `{}` | Annotations for a Gateway this chart creates, for example `service.beta.kubernetes.io/azure-dns-label-name`. Applied only if the controller propagates Gateway annotations. |
+| ingress.gateway.className | string | `nil` | GatewayClass for a Gateway this chart creates. Falls back to `ingress.className`. Required when `create` is true; an unknown class leaves a Gateway that no controller reconciles. Ignored when attaching to an existing Gateway. |
+| ingress.gateway.create | bool | `false` | Create the Gateway object, with its listeners, address and certificate. Off by default, so routes attach to an existing ingress Gateway rather than provision a second load balancer. Separate from `enableRootIngress`, which only decides whether this release serves `/`. |
+| ingress.gateway.extraRules | list | `[]` | Extra rules prepended to the hostname route, alongside the `/` redirect. Written through verbatim. |
+| ingress.gateway.httpListenerName | string | `nil` | Name of the existing Gateway's plain-HTTP listener. Required to publish the HTTP-to-HTTPS redirect when attaching to a Gateway this chart did not create: an unpinned redirect route also attaches to the HTTPS listener and redirects HTTPS to itself. |
+| ingress.gateway.httpPort | int | `80` | Port of the generated HTTP listener. |
+| ingress.gateway.httpsListenerName | string | `nil` | Name of the existing Gateway's HTTPS listener. Pins the bare-host redirect to that listener so it cannot answer on plain HTTP. |
+| ingress.gateway.httpsPort | int | `443` | Port of the generated HTTPS listener. Only used when TLS is enabled. |
+| ingress.gateway.httpsRedirect | bool | `true` | Publish an HTTPRoute redirecting the HTTP listener to HTTPS. Only applies when this release owns the Gateway and TLS is enabled. The HTTP listener is still created, so plain-HTTP clients get a redirect rather than a refused connection. |
+| ingress.gateway.infrastructure | object | `{}` | `spec.infrastructure` of a Gateway this chart creates: labels and annotations the controller puts on the Service and Deployment it generates. |
+| ingress.gateway.listeners | list | `[]` | Full override for the listeners of a Gateway this chart creates. When empty the chart renders an HTTP listener, plus an HTTPS listener holding `ingress.tls.secretName` when TLS is enabled. Setting this disables the HTTP-to-HTTPS redirect and the listener pinning on the hostname routes. |
+| ingress.gateway.name | string | `nil` | Name of the Gateway. Created under this name when `create` is true; otherwise the existing Gateway these routes attach to. Defaults to `<fullname>-gateway`; when attaching, set it to the Gateway that serves the hostname, for example `envoy`. |
+| ingress.gateway.namespace | string | `nil` | Namespace of that Gateway. Defaults to the release namespace. Always emitted on the parentRef: an omitted namespace resolves in the route's namespace and matches nothing. |
+| ingress.gateway.parentRefs | list | `[]` | Full override for the `parentRefs` of every component route, written through verbatim. When empty, one reference is built from `name`/`namespace`/`sectionName`. Example:   - name: envoy     namespace: envoy-gateway-system |
+| ingress.gateway.referenceGrant | object | `{"enabled":true,"name":null}` | Let a Gateway in another namespace terminate TLS with this release's certificate. Rendered when `ingress.gateway.namespace` differs from the release namespace and TLS is on, scoped to the single Secret named by `ingress.tls.secretName`. The Gateway must still name this namespace in its `certificateRefs`. |
+| ingress.gateway.referenceGrant.enabled | bool | `true` | Whether to create the ReferenceGrant. |
+| ingress.gateway.referenceGrant.name | string | `nil` | Name of the ReferenceGrant. Defaults to `<fullname>-gateway-tls`. |
+| ingress.gateway.sectionName | string | `nil` | Listener to attach the component routes to, by name. Unset attaches to every listener whose hostname and protocol match. |
+| ingress.gateway.timeouts | object | `{}` | HTTPRoute timeouts applied to the API route. Agent and evaluation calls can outlive the proxy default and return a 504 mid-request. Example: {request: 300s} |
 | ingress.keycloak | object | `{"paths":["/SASRetrievalAgentManager/auth","/SASRetrievalAgentManager/auth/realms","/SASRetrievalAgentManager/auth/resources"]}` | Keycloak public ingress configuration |
 | ingress.keycloak.paths | list | `["/SASRetrievalAgentManager/auth","/SASRetrievalAgentManager/auth/realms","/SASRetrievalAgentManager/auth/resources"]` | Keycloak public paths configuration |
 | ingress.keycloakAdmin | object | `{"paths":["/SASRetrievalAgentManager/auth/admin"]}` | Keycloak admin ingress configuration |

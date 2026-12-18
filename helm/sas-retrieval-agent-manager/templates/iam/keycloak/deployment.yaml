@@ -150,12 +150,11 @@ spec:
           command: ["/bin/bash", "-c"]
           args:
             - |
-              cp -rf /opt/keycloak/* /keycloak/ &&
+              cp -rf /opt/keycloak/. /keycloak/ &&
               cd /keycloak &&
-              ls -laR &&
               ./bin/kc.sh build --features=identity-brokering-api:v2,token-exchange,admin-fine-grained-authz:v1
           resources:
-            {{- toYaml .Values.iam.keycloak.resources | nindent 12 }}
+            {{- toYaml .Values.iam.keycloak.buildResources | nindent 12 }}
           securityContext:
             {{- include "ram.securityContext" (list .Values.iam.keycloak.securityContext .Values.platform) | nindent 12 }}
           volumeMounts:
@@ -369,7 +368,9 @@ spec:
             sizeLimit: 256Mi
         - name: keycloak
           emptyDir:
-            sizeLimit: 256Mi
+            # The built Keycloak tree is about 190Mi before Keycloak writes
+            # anything at runtime, so 256Mi leaves almost no headroom.
+            sizeLimit: 1Gi
         - name: cache
           emptyDir:
             sizeLimit: 256Mi

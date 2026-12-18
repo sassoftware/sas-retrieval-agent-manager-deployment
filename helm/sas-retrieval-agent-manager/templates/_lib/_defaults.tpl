@@ -7,9 +7,13 @@ Get the ingress class type based on platform.
 Priority:
   1. If platform is openshift: "route"
   2. .Values.ingress.classType if set
-  3. Infer from .Values.ingress.className if it matches a known type (contour, route, nginx)
+  3. Infer from .Values.ingress.className if it matches a known type (contour, route, nginx, gateway)
   4. Default: "contour"
-Returns: nginx, contour, or route
+Returns: nginx, contour, gateway, or route
+
+"gateway" is never inferred from `className`, because GatewayClass names are
+unconstrained. Set `classType: gateway` explicitly; `className` then only
+supplies the GatewayClass.
 */}}
 {{- define "retrieval-agent-manager.ingressClassType" -}}
 {{- if and (eq .Values.platform "openshift") (not .Values.ingress.classType) -}}
@@ -20,6 +24,8 @@ route
 nginx
 {{- else if and .Values.ingress.className (eq .Values.ingress.className "route") -}}
 route
+{{- else if and .Values.ingress.className (eq .Values.ingress.className "gateway") -}}
+gateway
 {{- else -}}
 contour
 {{- end -}}

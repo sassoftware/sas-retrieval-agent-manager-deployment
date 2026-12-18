@@ -376,7 +376,7 @@ data:
 
     # Create the PostgREST monitoring database if it does not exist
     echo "Checking if database '$MONITORING_DB_NAME' exists..."
-    if ! $PSQL -h "$DB_HOST" -p "$DB_PORT" -U "$USER" -d "$INIT_DB_NAME" -lqt | cut -d \| -f 1 | grep -qw "$MONITORING_DB_NAME"; then
+    if ! $PSQL -h "$DB_HOST" -p "$DB_PORT" -U "$USER" -d "$INIT_DB_NAME" -lqt | cut -d \| -f 1 | grep -w "$MONITORING_DB_NAME" >/dev/null; then
       echo "Creating database '$MONITORING_DB_NAME'..."
       $PSQL -h "$DB_HOST" -p "$DB_PORT" -U "$USER" -d "$INIT_DB_NAME" -c "CREATE DATABASE \"$MONITORING_DB_NAME\";"
       echo "Database '$MONITORING_DB_NAME' created."
@@ -557,7 +557,7 @@ data:
     {{- if .Values.db.init.config.keycloak.createDB }}
 
     # Create the keycloak database if it does not exist
-    if ! $PSQL -h "$DB_HOST" -p "$DB_PORT" -U "$USER" -d "$INIT_DB_NAME" -lqt | cut -d \| -f 1 | grep -qw "$DB_NAME"; then
+    if ! $PSQL -h "$DB_HOST" -p "$DB_PORT" -U "$USER" -d "$INIT_DB_NAME" -lqt | cut -d \| -f 1 | grep -w "$DB_NAME" >/dev/null; then
       echo "Creating database '$DB_NAME'..."
       $PSQL -h "$DB_HOST" -p "$DB_PORT" -U "$USER" -d "$INIT_DB_NAME" -c "CREATE DATABASE \"$DB_NAME\";"
       echo "Database '$DB_NAME' created."
@@ -631,7 +631,7 @@ data:
     {{- if .Values.db.init.config.vectorStore.createDB }}
 
     # Create the vectorStore database if it does not exist
-    if ! $PSQL -h "$DB_HOST" -p "$DB_PORT" -U "$USER" -d "$INIT_DB_NAME" -lqt | cut -d \| -f 1 | grep -qw "$DB_NAME"; then
+    if ! $PSQL -h "$DB_HOST" -p "$DB_PORT" -U "$USER" -d "$INIT_DB_NAME" -lqt | cut -d \| -f 1 | grep -w "$DB_NAME" >/dev/null; then
       echo "Creating database '$DB_NAME'..."
       $PSQL -h "$DB_HOST" -p "$DB_PORT" -U "$USER" -d "$INIT_DB_NAME" -c "CREATE DATABASE \"$DB_NAME\";"
       echo "Database '$DB_NAME' created."

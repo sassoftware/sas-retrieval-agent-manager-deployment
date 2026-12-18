@@ -1,0 +1,36 @@
+{{- /*
+Permission for a Gateway in another namespace to terminate TLS with this
+release's certificate.
+
+`certificateRefs` on a Gateway listener resolves in the Gateway's namespace,
+so the namespace holding the Secret must grant access through a
+ReferenceGrant, which only the Secret's owner can render. A listener whose
+refs are not permitted is rejected without failing the Gateway itself.
+
+Rendered only when the Gateway is in another namespace; references within a
+namespace are always allowed. Scoped to the single named Secret, so the grant
+does not cover the other Secrets in this namespace.
+*/ -}}
+{{- $classType := include "retrieval-agent-manager.ingressClassType" . -}}
+{{- if and .Values.ingress.enabled (eq $classType "gateway") .Values.ingress.tls.enabled .Values.ingress.tls.secretName -}}
+{{- $gatewayNamespace := include "gateway.namespace" . -}}
+{{- $grant := (dig "gateway" "referenceGrant" (dict) (.Values.ingress | default dict)) -}}
+{{- $wanted := (or (not (hasKey $grant "enabled")) (eq $grant.enabled true)) -}}
+{{- if and $wanted (ne $gatewayNamespace .Release.Namespace) }}
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: {{ $grant.name | default (printf "%s-gateway-tls" (include "retrieval-agent-manager.fullname" .)) }}
+  labels:
+    {{- include "retrieval-agent-manager.labels" . | nindent 4 }}
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      namespace: {{ $gatewayNamespace }}
+  to:
+    - group: ""
+      kind: Secret
+      name: {{ .Values.ingress.tls.secretName }}
+{{- end }}
+{{- end -}}

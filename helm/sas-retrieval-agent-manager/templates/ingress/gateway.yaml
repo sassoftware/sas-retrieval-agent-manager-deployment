@@ -1,0 +1,23 @@
+{{- /*
+The Gateway, and the routes that belong to the hostname rather than to any
+component. Two independent switches:
+
+  ingress.gateway.create     create the Gateway object, with its listeners,
+                             address and certificate.
+  ingress.enableRootIngress  serve `/` on the hostname: the redirect into the
+                             UI, and the HTTP-to-HTTPS redirect.
+
+An HTTPRoute claims its parent, so the Gateway only has to permit it through
+`allowedRoutes`. See templates/ingress/_gateway.tpl.
+*/ -}}
+{{- if .Values.ingress.enabled -}}
+{{- if eq (include "retrieval-agent-manager.ingressClassType" .) "gateway" -}}
+{{- if include "gateway.create" . -}}
+{{- include "gateway.resource" . }}
+---
+{{ end -}}
+{{- if include "gateway.ownsHostname" . -}}
+{{- include "gateway.httproute.root" . -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}

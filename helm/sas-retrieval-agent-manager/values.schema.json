@@ -3055,6 +3055,10 @@
               "$ref": "#/definitions/autoscaling",
               "required": []
             },
+            "buildResources": {
+              "$ref": "#/definitions/resources",
+              "required": []
+            },
             "config": {
               "additionalProperties": false,
               "properties": {
@@ -3153,8 +3157,8 @@
                   "type": "integer"
                 },
                 "initialDelaySeconds": {
-                  "default": 240,
-                  "description": "Initial delay before starting probes",
+                  "default": 0,
+                  "description": "Initial delay before starting probes. Kubernetes holds the liveness probe until the startup probe succeeds, so this delay only adds time after Keycloak is already up.",
                   "minimum": 0,
                   "title": "initialDelaySeconds",
                   "type": "integer"
@@ -3164,6 +3168,13 @@
                   "description": "How often to perform the probe",
                   "minimum": 1,
                   "title": "periodSeconds",
+                  "type": "integer"
+                },
+                "timeoutSeconds": {
+                  "default": 5,
+                  "description": "Probe timeout. Keep above 1 second: a CPU throttled container can take longer than a second to answer, and repeated liveness timeouts restart the container.",
+                  "minimum": 1,
+                  "title": "timeoutSeconds",
                   "type": "integer"
                 }
               },
@@ -3198,29 +3209,60 @@
               "description": "Readiness probe configuration for Keycloak",
               "properties": {
                 "failureThreshold": {
-                  "default": 5,
+                  "default": 3,
                   "description": "Number of consecutive failures required to mark container as not ready",
                   "minimum": 1,
                   "title": "failureThreshold",
                   "type": "integer"
                 },
                 "initialDelaySeconds": {
-                  "default": 240,
-                  "description": "Initial delay before starting probes",
+                  "default": 0,
+                  "description": "Initial delay before starting probes. Kubernetes holds the readiness probe until the startup probe succeeds, so this delay only keeps traffic away from a pod that is already serving.",
                   "minimum": 0,
                   "title": "initialDelaySeconds",
                   "type": "integer"
                 },
                 "periodSeconds": {
-                  "default": 30,
+                  "default": 10,
                   "description": "How often to perform the probe",
                   "minimum": 1,
                   "title": "periodSeconds",
+                  "type": "integer"
+                },
+                "timeoutSeconds": {
+                  "default": 5,
+                  "description": "Probe timeout. Keep above 1 second: a CPU throttled container can take longer than a second to answer, and a timeout counts as a probe failure.",
+                  "minimum": 1,
+                  "title": "timeoutSeconds",
                   "type": "integer"
                 }
               },
               "required": [],
               "title": "readinessProbe",
+              "type": "object"
+            },
+            "realmUpdates": {
+              "additionalProperties": false,
+              "description": "Settings for the realm-update job, which runs after every install and\nupgrade.",
+              "properties": {
+                "extraRedirectUris": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "extraWebOrigins": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "reconcileClientUrls": {
+                  "type": "boolean"
+                }
+              },
+              "required": [],
+              "title": "realmUpdates",
               "type": "object"
             },
             "replicaCount": {
@@ -3248,27 +3290,34 @@
             },
             "startupProbe": {
               "additionalProperties": false,
-              "description": "Liveness probe configuration for Keycloak",
+              "description": "Startup probe configuration for Keycloak. The startup probe gates the liveness and readiness probes, so it alone decides how long Keycloak may take to boot. failureThreshold multiplied by periodSeconds is the total time allowed.",
               "properties": {
                 "failureThreshold": {
-                  "default": 5,
-                  "description": "Number of consecutive failures required to mark container as not ready",
+                  "default": 60,
+                  "description": "Number of consecutive failures required to mark container as not ready. With periodSeconds 5 this allows 300 seconds for startup.",
                   "minimum": 1,
                   "title": "failureThreshold",
                   "type": "integer"
                 },
                 "initialDelaySeconds": {
-                  "default": 240,
-                  "description": "Initial delay before starting probes",
+                  "default": 10,
+                  "description": "Initial delay before starting probes. Keycloak needs about 20 seconds, so a long delay here only adds dead time before the service accepts traffic.",
                   "minimum": 0,
                   "title": "initialDelaySeconds",
                   "type": "integer"
                 },
                 "periodSeconds": {
-                  "default": 30,
+                  "default": 5,
                   "description": "How often to perform the probe",
                   "minimum": 1,
                   "title": "periodSeconds",
+                  "type": "integer"
+                },
+                "timeoutSeconds": {
+                  "default": 5,
+                  "description": "Probe timeout. Keep above 1 second: a CPU throttled container can take longer than a second to answer, and a timeout counts as a probe failure.",
+                  "minimum": 1,
+                  "title": "timeoutSeconds",
                   "type": "integer"
                 }
               },
@@ -3316,6 +3365,30 @@
           "additionalProperties": false,
           "description": "OAuth2 Proxy configuration for authentication",
           "properties": {
+            "cookie": {
+              "additionalProperties": false,
+              "description": "OAuth2 Proxy session cookie. Give each release on one domain a different cookie name and path.\nReleases with the same cookie name and path replace the sessions of each other.\nA change to these values restarts the OAuth2 Proxy containers. Users must sign in again.",
+              "properties": {
+                "name": {
+                  "default": "retagentmgr_oauth2_proxy",
+                  "description": "Name of the session cookie (OAuth2 Proxy `cookie_name`)",
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+$",
+                  "title": "name",
+                  "type": "string"
+                },
+                "path": {
+                  "default": "/",
+                  "description": "Path of the session cookie (OAuth2 Proxy `cookie_path`). Use a path that contains the UI, API, and PostgREST paths of the release.",
+                  "pattern": "^/",
+                  "title": "path",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "cookie",
+              "type": "object"
+            },
             "extraJwtIssuers": {
               "default": [],
               "description": "Additional trusted JWT issuers for bearer-token auth (OAuth2 Proxy's `extra_jwt_issuers`)",
@@ -3500,7 +3573,7 @@
         },
         "className": {
           "default": "null",
-          "description": "Ingress controller class name\nIf not set, defaults are used based on classType",
+          "description": "Ingress controller class name\nIf not set, defaults are used based on classType\nFor `classType: gateway` this is the GatewayClass of a Gateway this chart\ncreates; `ingress.gateway.className` takes precedence. It is never placed\non an HTTPRoute.",
           "required": [],
           "title": "className",
           "type": [
@@ -3510,13 +3583,16 @@
         },
         "classType": {
           "default": "null",
-          "description": "Ingress controller class type (nginx, route, contour, or null)",
+          "description": "Ingress controller class type (nginx, route, contour, gateway, or null)\n`gateway` publishes Gateway API HTTPRoutes, and a Gateway of its own when\n`enableRootIngress` is true. It must be set explicitly; it is never\ninferred from `className`.",
+          "enum": [
+            "nginx",
+            "route",
+            "contour",
+            "gateway",
+            null
+          ],
           "required": [],
-          "title": "classType",
-          "type": [
-            "string",
-            "null"
-          ]
+          "title": "classType"
         },
         "contour": {
           "additionalProperties": false,
@@ -3644,6 +3720,122 @@
           "description": "Enable ingress resources globally",
           "title": "enabled",
           "type": "boolean"
+        },
+        "gateway": {
+          "additionalProperties": false,
+          "description": "Gateway API settings. Only read when the resolved ingress class type is\n`gateway`. The chart publishes one HTTPRoute per component, and a Gateway\nof its own when `enableRootIngress` is true. Routes attach to a Gateway\nwhose `allowedRoutes` permits this namespace.",
+          "properties": {
+            "annotations": {
+              "additionalProperties": true,
+              "required": [],
+              "type": "object"
+            },
+            "className": {
+              "required": [],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "create": {
+              "type": "boolean"
+            },
+            "extraRules": {
+              "items": {
+                "required": [],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "httpListenerName": {
+              "required": [],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "httpPort": {
+              "type": "integer"
+            },
+            "httpsListenerName": {
+              "required": [],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "httpsPort": {
+              "type": "integer"
+            },
+            "httpsRedirect": {
+              "type": "boolean"
+            },
+            "infrastructure": {
+              "additionalProperties": true,
+              "required": [],
+              "type": "object"
+            },
+            "listeners": {
+              "items": {
+                "required": [],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "name": {
+              "required": [],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "namespace": {
+              "required": [],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parentRefs": {
+              "items": {
+                "required": [],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "referenceGrant": {
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "required": [],
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "sectionName": {
+              "required": [],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "timeouts": {
+              "additionalProperties": true,
+              "required": [],
+              "type": "object"
+            }
+          },
+          "required": [],
+          "title": "gateway",
+          "type": "object"
         },
         "keycloak": {
           "additionalProperties": false,

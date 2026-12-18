@@ -130,6 +130,46 @@ ignored by Contour entirely, which looks identical to a routing bug:
   kubectl get httpproxy -n {{ .Release.Namespace }} -o custom-columns=NAME:.metadata.name,STATUS:.status.currentStatus
 {{- end }}
 {{- end }}
+{{- if and .Values.ingress.enabled (eq (include "retrieval-agent-manager.ingressClassType" .) "gateway") }}
+
+This release publishes Gateway API HTTPRoutes.
+{{ if include "gateway.create" . }}
+It created the Gateway {{ include "gateway.name" . }} (class {{ include "gateway.className" . }}) and attached its
+routes to it. Nothing else has to be configured, but the Gateway only serves traffic
+once its controller has programmed it and given it an address:
+
+  kubectl get gateway -n {{ .Release.Namespace }} {{ include "gateway.name" . }}
+
+PROGRAMMED=False with no ADDRESS means no controller claimed the class, or it could
+not provision a load balancer.
+{{- else }}
+It attached them to the existing Gateway {{ include "gateway.name" . }} in namespace
+{{ include "gateway.namespace" . }}, and created no Gateway of its own.
+
+A route claims its parent, so nothing has to be added to that Gateway. The Gateway
+must permit the claim: its listener needs an allowedRoutes that covers namespace
+{{ .Release.Namespace }}. Check that the routes were accepted:
+
+  kubectl get httproute -n {{ .Release.Namespace }} -o yaml | grep -A5 'conditions:'
+
+A rejected route reports Accepted=False with reason NotAllowedByListeners; one whose
+hostname does not intersect any listener reports NoMatchingListenerHostname. Both
+leave the route present and serving nothing.
+{{- end }}
+{{- if not (include "gateway.ownsHostname" .) }}
+
+ingress.enableRootIngress is false, so nothing serves {{ .Values.ingress.domain }}/ --
+the bare hostname answers 404 and only the component paths below resolve. That is
+correct only if something else publishes a route for `/` on this hostname.
+{{- end }}
+{{- if and (include "gateway.ownsHostname" .) .Values.ingress.tls.enabled (not (include "gateway.httpsRedirect.enabled" .)) }}
+
+No HTTP-to-HTTPS redirect is published: the plain-HTTP listener of a Gateway this
+release did not create cannot be named automatically. Set
+ingress.gateway.httpListenerName to that listener's name to publish one; without it
+plain-HTTP requests are served, or refused, by whatever else is on that listener.
+{{- end }}
+{{- end }}
 
 You can now access your environment at:
 

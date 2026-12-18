@@ -316,6 +316,88 @@ data:
 
     add_ram_app_scope_mapping
 
+{{- if (dig "realmUpdates" "reconcileClientUrls" true (.Values.iam.keycloak | default dict)) }}
+  ram-client-urls-update.sh: |-
+    #!/usr/bin/env bash
+
+    # Reconcile the client URLs with ingress.domain.
+    #
+    # The realm import sets rootUrl, redirectUris and webOrigins only when it
+    # creates the realm. This runs as a post-install/post-upgrade hook, so a
+    # changed ingress.domain reaches the clients on every upgrade.
+    #
+    # The lists are replaced, not appended to, so entries added by hand in the
+    # admin console are removed. Declare them in
+    # `iam.keycloak.realmUpdates.extraRedirectUris` instead.
+
+    set -e -o pipefail -o nounset
+
+    KCADM="/opt/keycloak/bin/kcadm.sh"
+
+    function client_uuid() {
+      "${KCADM}" get clients -r "${KEYCLOAK_REALM}"      \
+        -q "clientId=$1" --fields id,clientId --format csv \
+        --config "${KCADM_CFG_PATH}" | cut -d',' -f1 | sed 's/"//g'
+    }
+
+    # The app client holds absolute redirect URIs, so all three URL fields
+    # carry the hostname.
+    function reconcile_app_client() {
+      local uuid
+      uuid="$(client_uuid "${RAM_APP_CLIENT}")"
+      if [ -z "${uuid}" ]; then
+        echo "Client '${RAM_APP_CLIENT}' not found in realm '${KEYCLOAK_REALM}'."
+        return 1
+      fi
+
+      cat > /workdir/ram-app-client-urls.json <<EOF
+    {
+      "rootUrl": "https://${KEYCLOAK_FQDN}",
+      "redirectUris": [{{ include "realmUpdates.redirectUris" . }}],
+      "webOrigins": [{{ include "realmUpdates.webOrigins" . }}]
+    }
+    EOF
+
+      echo "Reconciling URLs for client '${RAM_APP_CLIENT}' with https://${KEYCLOAK_FQDN}..."
+      if ! "${KCADM}" update "clients/${uuid}"              \
+        -r "${KEYCLOAK_REALM}" --config "${KCADM_CFG_PATH}" \
+        -f /workdir/ram-app-client-urls.json; then
+        echo "Failed to reconcile URLs for client '${RAM_APP_CLIENT}'."
+        return 1
+      fi
+    }
+
+    # The API client keeps a relative redirect list ("/*") and a wildcard
+    # origin ("+"), both resolved against rootUrl, so only rootUrl needs
+    # rewriting.
+    function reconcile_api_client() {
+      local uuid
+      uuid="$(client_uuid "sas-ram-api")"
+      if [ -z "${uuid}" ]; then
+        echo "Client 'sas-ram-api' not found in realm '${KEYCLOAK_REALM}', skipping."
+        return 0
+      fi
+
+      echo "Reconciling rootUrl for client 'sas-ram-api'..."
+      if ! "${KCADM}" update "clients/${uuid}"              \
+        -r "${KEYCLOAK_REALM}" --config "${KCADM_CFG_PATH}" \
+        -s "rootUrl=https://${KEYCLOAK_FQDN}/"; then
+        echo "Failed to reconcile rootUrl for client 'sas-ram-api'."
+        return 1
+      fi
+    }
+
+    if [ -z "${KEYCLOAK_FQDN:-}" ]; then
+      echo "KEYCLOAK_FQDN is empty -- ingress.domain is unset, so there is no"
+      echo "hostname to reconcile against. Skipping."
+      exit 0
+    fi
+
+    reconcile_app_client || exit 1
+
+    reconcile_api_client || exit 1
+{{- end }}
+
   ram-app-client-update.sh: |-
     #!/usr/bin/env bash
 

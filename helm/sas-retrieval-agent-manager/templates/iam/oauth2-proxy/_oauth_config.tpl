@@ -98,8 +98,8 @@ Usage: {{ include "oauth2-proxy.config" . }}
     validate_url        = "{{ include "keycloak.internalURL" . }}/protocol/openid-connect/userinfo"
 
     # Cookie Configuration
-    cookie_name     = "esp_oauth2_proxy"
-    cookie_path     = "/"
+    cookie_name     = {{ .Values.iam.oauthProxy.cookie.name | default "retagentmgr_oauth2_proxy" | quote }}
+    cookie_path     = {{ .Values.iam.oauthProxy.cookie.path | default "/" | quote }}
     cookie_expire   = "12h"
     cookie_refresh  = "60s"    
     cookie_secure   = true

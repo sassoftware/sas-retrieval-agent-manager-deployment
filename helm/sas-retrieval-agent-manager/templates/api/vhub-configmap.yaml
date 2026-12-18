@@ -12,7 +12,7 @@ data:
   {{- if .Values.images.imagePullSecrets }}
   {{- $pullSecret = (index .Values.images.imagePullSecrets 0).name }}
   {{- end }}
-  vhub_pull_secret: {{ $pullSecret }}
+  vhub_pull_secret: {{ $pullSecret | quote }}
   available_hardware: {{ .Values.vectorizationHub.config.availableHardware | toJson | quote }}
   vectorization_job_db_credentials: {{ printf "%s-vector-job-db-credentials" (include "retrieval-agent-manager.fullname" .) }}
   {{- if .Values.vectorizationHub.config.postgreSQLCertSecret | default .Values.vectorizationHub.config.awsCertSecret | quote }}
