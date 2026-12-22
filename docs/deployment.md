@@ -30,7 +30,7 @@ and image pull secret.
 
 ## After deployment
 
-If you want to connect SAS Retrieval Agent Manager to Viya, follow [Connecting RAM to Viya](./connecting-ram-to-viya.md) to configure SAS Viya SSO and MCP tools servers within SAS Retrieval Agent Manager.
+If you want to connect SAS Retrieval Agent Manager to Viya, follow [Connecting RAM to Viya](./viya-connection.md) to configure SAS Viya SSO and MCP tools servers within SAS Retrieval Agent Manager.
 
 ## Supported platforms
 
