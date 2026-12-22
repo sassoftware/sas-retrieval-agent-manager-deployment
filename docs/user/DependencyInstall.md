@@ -30,7 +30,7 @@ Retrieval Agent Manager.
 | Component | Version | Example values file | Instructions | Description |
 | --------- | ------- | ------------------- | ------------ | ----------- |
 | **Weaviate** | 17.6.0 | [weaviate.yaml](https://github.com/sassoftware/sas-retrieval-agent-manager-deployment/blob/main/examples/dependencies/optional/weaviate.yaml) | [instructions](#weaviate) | Vector database |
-| **Ollama** | 1.12.0 | [ollama.yaml](https://github.com/sassoftware/sas-retrieval-agent-manager-deployment/blob/main/examples/dependencies/optional/ollama.yaml) | [instructions](../llm-connection/ollama.md) | LLM deployment platform |
+| **Ollama** | 1.12.0 | N/A | [instructions](../llm-connection/ollama.md) | LLM deployment platform |
 | **Vector** | 0.53.0 | [vector.yaml](https://github.com/sassoftware/sas-retrieval-agent-manager-deployment/blob/main/examples/dependencies/optional/monitoring/vector.yaml) | [instructions](../monitoring/README.md) | Storing logs and traces |
 | **Phoenix** | 4.0.7 | [phoenix.yaml](https://github.com/sassoftware/sas-retrieval-agent-manager-deployment/blob/main/examples/dependencies/optional/monitoring/phoenix.yaml) | [instructions](../monitoring/traces.md) | Visualizing traces |
 

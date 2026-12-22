@@ -9,7 +9,7 @@ nav_order: 1
 
 ## Table of Contents
 
-- [Keycloak User and Group Management](#keycloak-user-and-group-management)
+- [Keycloak management](#keycloak-management)
   - [Table of Contents](#table-of-contents)
   - [Overview](#overview)
   - [Accessing the Admin Console](#accessing-the-admin-console)

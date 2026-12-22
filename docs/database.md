@@ -17,7 +17,7 @@ SAS Retrieval Agent Manager requires a PostgreSQL 16 database for application da
 embeddings, and more. The database can run on any platform as long as the Kubernetes cluster can
 reach it.
 
-The [terraform scripts](./azure-deployment.md#infrastructure-deployment) will provision the database instance for you and the [helm installation](./install#install) will initialize the different databases and hydrate them with the necessary data automatically.
+The [terraform scripts](./azure-deployment.md#infrastructure-deployment) will provision the database instance for you and the [helm installation](./install.md#install) will initialize the different databases and hydrate them with the necessary data automatically.
 
 This page offers an alternative approach for configuring the database manually, instead of using the provided Terraform scripts.
 

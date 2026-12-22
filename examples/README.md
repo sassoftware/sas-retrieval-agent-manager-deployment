@@ -7,14 +7,14 @@
 | File Type | Link | Description                                                                                                        |
 |-----------|------|--------------------------------------------------------------------------------------------------------------------|
 | **Environment**         | [azure.env](./azure/azure.env) | Environment variables needed for Azure deployment                          |
-| **Terraform Variables** | [azure.tfvars](./azure/azure.tfvars) | Terraform variable definitions for Azure infrastructure              |
+| **Terraform Variables** | [terraform.tfvars](./azure/terraform.tfvars) | Terraform variable definitions for Azure infrastructure              |
 
 ### AWS
 
 | File Type | Link | Description                                                                                                     |
 |-----------|------|-----------------------------------------------------------------------------------------------------------------|
 | **Environment**         | [aws.env](./aws/aws.env)                         | Environment variables for AWS deployment              |
-| **Terraform Variables** | [aws.tfvars](./aws/aws.tfvars)                   | Terraform variable definitions for AWS infrastructure |
+| **Terraform Variables** | [terraform.tfvars](./aws/terraform.tfvars)                   | Terraform variable definitions for AWS infrastructure |
 | **EFS Configuration**   | [efs.yaml](./aws/efs.yaml)                       | Amazon Elastic File System configuration              |
 | **Trust Policy**        | [trust-policy.json](./aws/trust-policy.json)     | IAM trust policy for service roles                    |
 
@@ -22,17 +22,13 @@
 
 | File Type | Link | Description                                                                                               |
 |-----------|------|-----------------------------------------------------------------------------------------------------------|
-| **Environment**       | [ansible-creds.env](./k8s/ansible-creds.env)         | Ansible credentials and environment variables |
 | **Ansible Variables** | [ansible-vars.yaml](./k8s/ansible-vars.yaml)         | Ansible playbook variables                    |
-| **Inventory**         | [ansible-inventory.ini](./k8s/ansible-inventory.ini) | Ansible inventory file defining target hosts  |
 
 ### OpenShift
 
 | File Type | Link | Description                                                                                               |
 |-----------|------|-----------------------------------------------------------------------------------------------------------|
-| **Environment**       | [ansible-creds.env](./k8s/ansible-creds.env)         | Ansible credentials and environment variables |
 | **Ansible Variables** | [ansible-vars.yaml](./k8s/ansible-vars.yaml)         | Ansible playbook variables                    |
-| **Inventory**         | [ansible-inventory.ini](./k8s/ansible-inventory.ini) | Ansible inventory file defining target hosts  |
 
 ## Getting Started
 
